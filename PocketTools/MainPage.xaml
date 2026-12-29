@@ -1,0 +1,57 @@
+<Page
+    x:Class="PocketTools.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Black">
+
+    <!-- Each PivotItem is one swipeable tab. Add your own tool by adding another. -->
+    <Pivot x:Name="Tabs" Title="POCKET TOOLS" SelectionChanged="Tabs_SelectionChanged">
+
+        <PivotItem Header="torch">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <ToggleButton x:Name="TorchButton" Click="TorchButton_Click"
+                              Content="off" FontSize="48" FontWeight="Light"
+                              Width="220" Height="220"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TorchStatus" Grid.Row="1" Margin="0,0,0,24"
+                           Text="Tap to turn the flash on." TextWrapping="Wrap"
+                           HorizontalAlignment="Center" Opacity="0.7"/>
+            </Grid>
+        </PivotItem>
+
+        <PivotItem Header="level">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Width="280" Height="280" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Ellipse Stroke="#666666" StrokeThickness="2"/>
+                    <Ellipse Stroke="#666666" StrokeThickness="2" Width="72" Height="72"/>
+                    <Ellipse x:Name="Bubble" Width="60" Height="60" Fill="#17A2A6"
+                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Ellipse.RenderTransform>
+                            <TranslateTransform x:Name="BubbleMove"/>
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+                </Grid>
+                <TextBlock x:Name="LevelText" Grid.Row="1" Margin="0,0,0,24"
+                           FontSize="32" FontWeight="Light" TextWrapping="Wrap"
+                           HorizontalAlignment="Center" Text="Lay the phone flat"/>
+            </Grid>
+        </PivotItem>
+
+        <PivotItem Header="phone">
+            <ScrollViewer>
+                <StackPanel>
+                    <StackPanel x:Name="InfoList"/>
+                    <Button Content="refresh" Click="Refresh_Click" Margin="0,8,0,24"/>
+                </StackPanel>
+            </ScrollViewer>
+        </PivotItem>
+    </Pivot>
+</Page>
