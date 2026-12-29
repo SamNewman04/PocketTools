@@ -52,6 +52,18 @@ jobs:
           $arch = $m.Package.Identity.ProcessorArchitecture
           $min = $m.Package.Dependencies.TargetDeviceFamily.MinVersion
           Write-Host "ProcessorArchitecture=$arch MinVersion=$min"
+          # Every framework the app asks for must be in the Dependencies folder, or the phone refuses to install it.
+          $have = Get-ChildItem AppPackages -Recurse -Filter *.appx | Where-Object { $_.FullName -match "Dependencies.ARM." } | ForEach-Object {
+            $z = [System.IO.Compression.ZipFile]::OpenRead($_.FullName)
+            $r = New-Object System.IO.StreamReader($z.GetEntry("AppxManifest.xml").Open())
+            [xml]$d = $r.ReadToEnd(); $r.Close(); $z.Dispose()
+            $d.Package.Identity.Name
+          }
+          $need = @($m.Package.Dependencies.PackageDependency | ForEach-Object { $_.Name })
+          Write-Host "Needs: $($need -join ', ')"
+          Write-Host "Included: $($have -join ', ')"
+          $missing = @($need | Where-Object { $_ -and ($have -notcontains $_) })
+          if ($missing.Count) { throw "Missing dependency packages: $($missing -join ', ')" }
           if ($arch -ne "arm") { throw "Package is not ARM" }
           if ([version]$min -gt [version]"10.0.14393.0") { throw "MinVersion $min is too new for the phone" }
 
