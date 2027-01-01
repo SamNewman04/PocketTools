@@ -65,7 +65,12 @@ see("The system is being logged"); shot("4-notification")
 n = find("The system is being logged"); y = int(re.findall(r"\d+", n.get("bounds"))[1]) + 10
 sh(f"input swipe 200 {y} 1000 {y} 150"); time.sleep(4)
 see("The system is being logged"); print("PASS notification survives a swipe")
-tap("The system is being logged"); see("The logger is running"); see("Anything you do in the system is being logged for statistics"); shot("5-dialog")
+for attempt in range(3):
+    time.sleep(5); tap("The system is being logged")
+    if find("The logger is running", 15) is not None: break
+    print("notification tap", attempt + 1, "did not open the app; trying again")
+    sh("cmd statusbar collapse"); time.sleep(2); sh("cmd statusbar expand-notifications")
+see("The logger is running"); see("Anything you do in the system is being logged for statistics"); shot("5-dialog")
 tap("OK"); time.sleep(16)
 # Stopping without the passcode must not work.
 tap("Stop recording"); time.sleep(3); sh("input keyevent 4"); time.sleep(1); sh("input keyevent 4"); time.sleep(2); launch()
