@@ -1,6 +1,9 @@
 # Pocket Tools
 
-Torch, spirit level and phone info for Windows 10 Mobile. Runs on build 10586 and newer.
+Torch, spirit level, phone info and System Event Recorder for Windows 10 Mobile. Runs on build 14393 and newer.
+
+System Event Recorder logs battery, charging, network, screen and restart events, plus a snapshot every 15 minutes.
+It only sees what Windows shows to apps, not the internal Windows logs. Logs stay on the phone until you save them somewhere.
 
 ## Build it on GitHub
 
@@ -23,6 +26,7 @@ Every change you commit builds a new copy. Raise `Version` in `PocketTools/Packa
 
 - `PocketTools/MainPage.xaml`: the layout. Each `PivotItem` is a tab.
 - `PocketTools/MainPage.xaml.cs`: what the tabs do.
+- `PocketTools/EventRecorder.cs`: System Event Recorder.
 - `PocketTools/Package.appxmanifest`: name, version and permissions.
 
 Keep `Microsoft.NETCore.UniversalWindowsPlatform` on 5.4.x. Version 6 won't run on Windows 10 Mobile.

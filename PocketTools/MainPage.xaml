@@ -53,5 +53,30 @@
                 </StackPanel>
             </ScrollViewer>
         </PivotItem>
+
+        <PivotItem Header="recorder">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Text="System Event Recorder" FontSize="22"/>
+                    <ToggleSwitch x:Name="RecorderSwitch" Toggled="RecorderSwitch_Toggled"
+                                  OnContent="Recording" OffContent="Not recording" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="RecorderStatus" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,12"
+                               Text="Records battery, charging, network, screen and restart events."/>
+                </StackPanel>
+                <ScrollViewer Grid.Row="1">
+                    <TextBlock x:Name="RecorderLog" FontFamily="Consolas" FontSize="12"
+                               TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                </ScrollViewer>
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,16">
+                    <Button Content="save log" Click="SaveLog_Click" Margin="0,0,12,0"/>
+                    <Button Content="clear log" Click="ClearLog_Click"/>
+                </StackPanel>
+            </Grid>
+        </PivotItem>
     </Pivot>
 </Page>

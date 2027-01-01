@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
 using Windows.ApplicationModel;
 using Windows.Devices.Lights;
 using Windows.Devices.Power;
 using Windows.Devices.Sensors;
 using Windows.Graphics.Display;
 using Windows.Security.ExchangeActiveSyncProvisioning;
+using Windows.Storage;
+using Windows.Storage.Pickers;
 using Windows.System;
 using Windows.System.Display;
 using Windows.System.Profile;
@@ -20,6 +23,7 @@ namespace PocketTools
     {
         private const int LevelTab = 1;
         private const int PhoneTab = 2;
+        private const int RecorderTab = 3;
 
         private readonly SolidColorBrush tiltedBrush = new SolidColorBrush(Color.FromArgb(255, 23, 162, 166));
         private readonly SolidColorBrush levelBrush = new SolidColorBrush(Color.FromArgb(255, 96, 200, 80));
@@ -28,6 +32,7 @@ namespace PocketTools
 
         private Lamp lamp;
         private bool levelRunning;
+        private bool settingSwitch;
 
         public MainPage()
         {
@@ -37,6 +42,7 @@ namespace PocketTools
             // Let go of the flash and the sensor whenever the app leaves the screen.
             Application.Current.Suspending += OnSuspending;
             Application.Current.Resuming += OnResuming;
+            EventRecorder.Changed += OnRecorderChanged;
         }
 
         private void OnSuspending(object sender, SuspendingEventArgs e)
@@ -60,6 +66,7 @@ namespace PocketTools
             if (Tabs == null) { return; } // can fire while the page is still loading
             if (Tabs.SelectedIndex == LevelTab) { StartLevel(); } else { StopLevel(); }
             if (Tabs.SelectedIndex == PhoneTab) { ShowPhoneInfo(); }
+            if (Tabs.SelectedIndex == RecorderTab) { ShowRecorder(); }
         }
 
         // ---------- Torch ----------
@@ -210,6 +217,89 @@ namespace PocketTools
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 0, 0, 16)
             });
+        }
+
+        // ---------- System Event Recorder ----------
+
+        private async void OnRecorderChanged()
+        {
+            await Dispatcher.RunAsync(CoreDispatcherPriority.Low, () =>
+            {
+                if (Tabs.SelectedIndex == RecorderTab) { ShowRecorder(); }
+            });
+        }
+
+        private void ShowRecorder()
+        {
+            settingSwitch = true;
+            RecorderSwitch.IsOn = EventRecorder.IsOn;
+            settingSwitch = false;
+
+            string recent = EventRecorder.ReadRecent(60);
+            RecorderLog.Text = recent.Length > 0 ? recent : "Nothing recorded yet.";
+        }
+
+        private async void RecorderSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (settingSwitch) { return; }
+
+            RecorderSwitch.IsEnabled = false;
+            try
+            {
+                if (RecorderSwitch.IsOn)
+                {
+                    bool background = await EventRecorder.StartAsync();
+                    RecorderStatus.Text = background
+                        ? "Recording, and it carries on when you close the app. Newest events are at the top."
+                        : "Recording, but Windows is limiting it in the background. The log below says why.";
+                }
+                else
+                {
+                    EventRecorder.Stop();
+                    RecorderStatus.Text = "Stopped. The log is still here until you clear it.";
+                }
+            }
+            catch (Exception ex)
+            {
+                RecorderStatus.Text = "Something went wrong: " + ex.Message;
+            }
+            RecorderSwitch.IsEnabled = true;
+            ShowRecorder();
+        }
+
+        private async void SaveLog_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var picker = new FileSavePicker
+                {
+                    SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+                    SuggestedFileName = "System Event Recorder " + DateTime.Now.ToString("yyyy-MM-dd HHmm")
+                };
+                picker.FileTypeChoices.Add("Text file", new List<string> { ".txt" });
+                StorageFile file = await picker.PickSaveFileAsync();
+                if (file == null) { return; }
+                await FileIO.WriteTextAsync(file, EventRecorder.ReadAll());
+                RecorderStatus.Text = "Saved as " + file.Name;
+            }
+            catch (Exception ex)
+            {
+                RecorderStatus.Text = "Couldn't save the log: " + ex.Message;
+            }
+        }
+
+        private async void ClearLog_Click(object sender, RoutedEventArgs e)
+        {
+            var ask = new ContentDialog
+            {
+                Title = "Clear the log?",
+                Content = "This deletes everything recorded so far.",
+                PrimaryButtonText = "clear",
+                SecondaryButtonText = "keep"
+            };
+            if (await ask.ShowAsync() != ContentDialogResult.Primary) { return; }
+            EventRecorder.Clear();
+            ShowRecorder();
         }
 
         private static string GetWindowsBuild()

@@ -4,7 +4,7 @@
   xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
   IgnorableNamespaces="uap mp">
-  <Identity Name="PocketTools" Publisher="CN=PocketTools" Version="1.0.0.0" />
+  <Identity Name="PocketTools" Publisher="CN=PocketTools" Version="1.1.0.0" />
   <mp:PhoneIdentity PhoneProductId="795d45f1-5bb5-4aa8-ac72-57938b3285df" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
   <Properties>
     <DisplayName>Pocket Tools</DisplayName>
@@ -12,7 +12,7 @@
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
   <Dependencies>
-    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.10586.0" MaxVersionTested="10.0.15063.0" />
+    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.14393.0" MaxVersionTested="10.0.15063.0" />
   </Dependencies>
   <Resources>
     <Resource Language="x-generate"/>
@@ -23,7 +23,7 @@
         DisplayName="Pocket Tools"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png"
-        Description="Torch, spirit level and phone info."
+        Description="Torch, spirit level, phone info and System Event Recorder."
         BackgroundColor="#0B5C5E">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="Pocket Tools">
           <uap:ShowNameOnTiles>
