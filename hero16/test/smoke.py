@@ -2,6 +2,7 @@
 import base64, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 PKG = "com.samnewman04.hero16"
+EXACT = ("Allow", "Recording", "OK")
 def adb(*a, raw=False):
     r = subprocess.run(["adb", *a], capture_output=True, timeout=90)
     return r.stdout if raw else (r.stdout + r.stderr).decode(errors="replace")
@@ -17,8 +18,11 @@ def texts(): return [n.get("text") for n in nodes() if n.get("text")]
 def find(t, secs=25):
     end = time.time() + secs
     while time.time() < end:
-        for n in nodes():
-            if t.lower() in (n.get("text") or "").lower(): return n
+        all_ = nodes()
+        for n in all_:
+            if t.lower() == (n.get("text") or "").lower(): return n
+        for n in all_:
+            if t not in EXACT and t.lower() in (n.get("text") or "").lower(): return n
         time.sleep(1)
 def tap(t, secs=25, need=True):
     n = find(t, secs)
@@ -38,7 +42,7 @@ def shot(name):
 def files(n): return sh(f"run-as {PKG} cat files/{n}.log")
 def fail(m):
     print("FAIL", m); shot("fail"); print(files("events")[-3000:]); print(sh("logcat -d -b crash")[-3000:]); sys.exit(1)
-def pin(): time.sleep(3); sh("input text 1234"); sh("input keyevent 66"); time.sleep(4)
+def pin(): time.sleep(8); sh("input text 1234"); sh("input keyevent 66"); time.sleep(4)
 def launch(): sh(f"am start -n {PKG}/.MainActivity"); time.sleep(4)
 
 api = int(sh("getprop ro.build.version.sdk")); print("API", api)
@@ -58,6 +62,9 @@ sh("am start -a android.settings.SETTINGS"); time.sleep(4)
 sh("dumpsys battery set level 42"); time.sleep(2)
 sh("cmd statusbar expand-notifications"); time.sleep(3)
 see("The system is being logged"); shot("4-notification")
+n = find("The system is being logged"); y = int(re.findall(r"\d+", n.get("bounds"))[1]) + 10
+sh(f"input swipe 200 {y} 1000 {y} 150"); time.sleep(4)
+see("The system is being logged"); print("PASS notification survives a swipe")
 tap("The system is being logged"); see("The logger is running"); see("Anything you do in the system is being logged for statistics"); shot("5-dialog")
 tap("OK"); time.sleep(16)
 # Stopping without the passcode must not work.
@@ -71,7 +78,7 @@ for want in ("RECORDER", "42%", "SNAPSHOT", "using Settings", "recording the ful
 n = len(sy.splitlines()); others = len({l.split()[2] for l in sy.splitlines() if len(l.split()) > 5})
 print("system log lines", n, "from", others, "processes")
 if others < 5: fail("system log only covers this app")
-if api >= 33 and not tap("one-time", 3, False): pass
+if find("Stop recording", 5) is None: launch()
 tap("Stop recording"); pin(); see("Not recording")
 if "stopped with the passcode" not in files("events"): fail("stop wasn't logged")
 if "RecorderService" in sh(f"dumpsys activity services {PKG}") and "isForeground=true" in sh(f"dumpsys activity services {PKG}"): fail("service still running")
