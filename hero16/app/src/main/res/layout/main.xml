@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Hero16 Event Recorder" android:textColor="@color/quiet" android:textSize="16sp"/>
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:textColor="@color/ink" android:textSize="32sp"/>
+        <TextView android:id="@+id/detail" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:textColor="@color/quiet" android:textSize="16sp"/>
+        <Button android:id="@+id/toggle" android:layout_width="match_parent" android:layout_height="60dp"
+            android:layout_marginTop="20dp" android:backgroundTint="@color/accent" android:textColor="#14161B"
+            android:textAllCaps="false" android:textSize="18sp"/>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp"
+            android:text="What it can record" android:textColor="@color/quiet" android:textSize="14sp"/>
+        <Button android:id="@+id/usage" style="@style/Row"/>
+        <Button android:id="@+id/syslog" style="@style/Row"/>
+        <Button android:id="@+id/battery" style="@style/Row"/>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:text="The log" android:textColor="@color/quiet" android:textSize="14sp"/>
+        <Button android:id="@+id/view" style="@style/Row" android:text="View recent events"/>
+        <Button android:id="@+id/save" style="@style/Row" android:text="Save everything as a zip"/>
+        <Button android:id="@+id/clear" style="@style/Row" android:text="Delete the log"/>
+        <TextView android:id="@+id/log" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:fontFamily="monospace" android:textColor="@color/ink"
+            android:textSize="12sp" android:textIsSelectable="true" android:visibility="gone"/>
+    </LinearLayout>
+</ScrollView>

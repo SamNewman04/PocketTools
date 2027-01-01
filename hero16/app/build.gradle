@@ -1,0 +1,33 @@
+plugins { id "com.android.application" }
+
+def keyFile = System.getenv("HERO16_KEYSTORE")
+
+android {
+    namespace "com.samnewman04.hero16"
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.samnewman04.hero16"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        release {
+            if (keyFile) {
+                storeFile file(keyFile)
+                storePassword System.getenv("HERO16_KEY_PASSWORD")
+                keyAlias "hero16"
+                keyPassword System.getenv("HERO16_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig keyFile ? signingConfigs.release : signingConfigs.debug }
+    }
+    lint { disable "QueryAllPackagesPermission", "ProtectedPermissions"; abortOnError true }
+}
