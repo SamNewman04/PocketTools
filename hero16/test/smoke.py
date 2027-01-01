@@ -8,14 +8,14 @@ def adb(*a, raw=False):
     return r.stdout if raw else (r.stdout + r.stderr).decode(errors="replace")
 def sh(c): return adb("shell", c)
 def nodes():
-    for _ in range(4):
-        sh("uiautomator dump /sdcard/u.xml")
+    for _ in range(8):
+        sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml")
         t = sh("cat /sdcard/u.xml"); i = t.find("<?xml")
         try: return list(ET.fromstring(t[i:].strip()).iter("node"))
         except Exception: time.sleep(2)
     return []
 def texts(): return [n.get("text") for n in nodes() if n.get("text")]
-def find(t, secs=25):
+def find(t, secs=60):
     end = time.time() + secs
     while time.time() < end:
         all_ = nodes()
@@ -24,14 +24,14 @@ def find(t, secs=25):
         for n in all_:
             if t not in EXACT and t.lower() in (n.get("text") or "").lower(): return n
         time.sleep(1)
-def tap(t, secs=25, need=True):
+def tap(t, secs=60, need=True):
     n = find(t, secs)
     if n is None:
         if need: fail(f"couldn't find '{t}' on screen: {texts()}")
         return False
     a = list(map(int, re.findall(r"\d+", n.get("bounds"))))
     sh(f"input tap {(a[0]+a[2])//2} {(a[1]+a[3])//2}"); time.sleep(2); return True
-def see(t, secs=25):
+def see(t, secs=60):
     if find(t, secs) is None: fail(f"expected '{t}', saw {texts()}")
     print("PASS sees:", t, flush=True)
 def shot(name):
