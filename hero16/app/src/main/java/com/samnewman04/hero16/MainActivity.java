@@ -88,16 +88,21 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         boolean on = store.isOn(), noticeOk = RecorderService.noticeVisible(this);
-        status.setText(on ? (noticeOk ? "Recording" : "Paused") : "Not recording");
-        detail.setText(!on ? "Starting and stopping needs this phone's passcode."
+        set(status, on ? (noticeOk ? "Recording" : "Paused") : "Not recording");
+        set(detail, !on ? "Starting and stopping needs this phone's passcode."
                 : noticeOk ? "Everything is kept on this phone. Stopping needs the passcode."
                 : "The recording notice is turned off. Turn this app's notifications back on to carry on.");
-        toggle.setText(on ? "Stop recording" : "Start recording");
-        usage.setText(RecorderService.canSeeApps(this) ? "App activity: on" : "App activity: off. Tap to allow usage access");
-        syslog.setText(!RecorderService.canReadSystemLog(this) ? "Full system log: off. Tap to set it up"
+        set(toggle, on ? "Stop recording" : "Start recording");
+        set(usage, RecorderService.canSeeApps(this) ? "App activity: on" : "App activity: off. Tap to allow usage access");
+        set(syslog, !RecorderService.canReadSystemLog(this) ? "Full system log: off. Tap to set it up"
                 : RecorderService.systemLogRunning ? "Full system log: recording" : on ? "Full system log: not connected. Tap to reconnect" : "Full system log: ready");
-        battery.setText(getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())
+        set(battery, getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())
                 ? "Battery limits: off for this app" : "Battery limits: on. Tap to let it keep running");
+    }
+
+    /** Only touches the screen when something changed, so screen readers aren't interrupted. */
+    private static void set(TextView view, String text) {
+        if (!text.contentEquals(view.getText())) view.setText(text);
     }
 
     // ---------- Notices ----------
